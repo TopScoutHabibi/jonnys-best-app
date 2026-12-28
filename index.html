@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-y/+FQyjAEVgRGk8RAAacrdtQHDkd5JCNt/9Ct2qT1GA=' 'sha256-2JR5VTYU+IJ/HNJWV1swXk/fb1thiMD4fG0nvENP3Ws=';connect-src https://api.github.com;img-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<title>Jonny’s Best</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fccb33">
+<style>
+/* Gelbe Palette, Schrift (SF Pro) und Maße wie auf der Vorlage, fest in jedem Modus. Auf Apple-Geräten ist -apple-system SF Pro. */
+:root{color-scheme:light;--bg:#fccb33;--ink:#000000;--soft:#5b4912;--line:rgba(23,17,0,.28);
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/24px var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.page{max-width:960px;margin:0 auto;padding:60px 32px 56px}
+a{color:inherit;text-decoration:none}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:0 28px;align-items:center;margin-bottom:30px}
+h1{font-size:28px;line-height:36px;letter-spacing:-.02em;margin:0}h1,h1 a,h2,.gr h3,.recipe h3{font-weight:700}.act,button,b{font-weight:500}
+.dot{grid-column:4;width:24px;height:24px;display:grid;place-items:center}
+.dot::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink)}
+/* Der Punkt blinkt nur, während gesucht wird: Eine Daueranimation kostet auch im Leerlauf Strom */
+.sucht .dot::before{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+button,.act{font-family:inherit;font-size:17px;line-height:24px;color:var(--ink);background:none;border:0;padding:10px 0;margin:-10px 0;cursor:pointer;display:inline-block}
+button:hover,.act:hover{color:var(--soft)}
+button:disabled{color:var(--soft);cursor:default}
+/* Pro Ansicht genau ein gefüllter Knopf: die wichtigste Aktion */
+.haupt,.haupt:hover{background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 18px;margin:-8px 0}.haupt:hover{opacity:.82}.haupt:disabled{color:var(--bg);opacity:.6}
+.haupt:focus-visible{border-radius:99px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
+h3{font:inherit;margin:0}
+ul,ol{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 20px;margin-bottom:18px}
+.uebersicht{display:grid;grid-template-columns:184px minmax(0,1fr);gap:0 56px;align-items:start}
+.verz{position:sticky;top:64px}.verz a{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--soft);position:relative}
+.verz a:hover,.verz [aria-current]{color:var(--ink)}.verz [aria-current]{font-weight:700}
+.verz [aria-current]::before{content:"";position:absolute;left:-18px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.verz span:last-child{font-weight:400;font-variant-numeric:tabular-nums}
+.gruppen{columns:2;column-gap:40px}.gruppen.eine{columns:1}
+.gr{break-inside:avoid;padding-bottom:24px}.gr h3{font-size:21px;line-height:28px;letter-spacing:-.01em;padding-bottom:7px;margin-bottom:7px;border-bottom:2px solid var(--ink)}
+.eine .gr h3{font-size:34px;line-height:42px;letter-spacing:-.02em;padding-bottom:12px;margin-bottom:10px}.eine .gr li a{font-size:20px;line-height:28px;padding:7px 0}
+.gr li a{display:flex;justify-content:space-between;gap:24px;padding:3px 0}
+.gr li a span:first-child{overflow-wrap:anywhere}
+.gr li a:hover span:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.m,.hint{color:var(--soft)}.m{flex:none}.hint{margin:0;padding:3px 0}
+input,textarea{font:400 17px/24px var(--sans);color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:3px 0 7px;width:100%}
+input:focus,textarea:focus{outline:0;border-color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+textarea{resize:vertical;display:block;field-sizing:content;min-height:110px}
+#q{margin:0 0 32px;padding:6px 0 10px;font-size:20px;line-height:28px}
+#q::-webkit-search-cancel-button{display:none}
+h2{font-size:clamp(34px,5vw,46px);line-height:1.08;letter-spacing:-.028em;margin:0 0 10px;text-wrap:balance;overflow-wrap:anywhere}
+.zurueck{display:inline-block;color:var(--soft);padding:4px 0;margin-bottom:22px}.zurueck:hover{color:var(--ink)}
+.recipe{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:0 64px;margin-top:36px;align-items:start}
+.recipe section:first-child{position:sticky;top:60px}
+.recipe h3{font-size:21px;line-height:28px;letter-spacing:-.01em;padding-bottom:9px;margin-bottom:8px;border-bottom:2px solid var(--ink)}
+::selection{background:#7e661a;color:#fff}
+.zut li:not(.teil){border-bottom:1px solid var(--line)}.zut b{font-weight:700}
+.zut label{display:block;padding:7px 0;cursor:pointer;overflow-wrap:anywhere}
+.zut input,fieldset input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.zut input:checked+span{color:var(--soft);text-decoration:line-through}
+.zut input:focus-visible+span,fieldset label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+.zub{counter-reset:s}.zub li{overflow-wrap:anywhere}
+.zub li:not(.teil){counter-increment:s;position:relative;padding:9px 0 9px 44px;font-size:19px;line-height:28px}
+.zub li:not(.teil)::before{content:counter(s);position:absolute;left:0;top:9px;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.por{display:flex;align-items:center;gap:6px;padding:4px 0 6px}.por .m{color:var(--ink);font-weight:500}.por button{width:34px;font-size:22px;line-height:1.2;margin:-6px 0;text-align:center}.por button:first-child{text-align:left;width:22px}
+.recipe .teil{font-weight:700;margin:0;padding:22px 0 4px}.recipe .teil:first-child{padding-top:6px}
+.note{white-space:pre-wrap;overflow-wrap:anywhere;margin:32px 0 0;padding-left:18px;border-left:4px solid var(--ink)}
+.acts{display:flex;gap:16px 32px;flex-wrap:wrap;margin-top:52px}
+form .row,fieldset{margin-bottom:26px}form label{color:var(--soft);padding:3px 0}
+fieldset{border:0;padding:0;margin-inline:0}fieldset .row>div{display:flex;flex-wrap:wrap;gap:2px 24px}
+fieldset .row>div label{cursor:pointer;position:relative}fieldset .row>div label:hover{color:var(--ink)}
+fieldset label:has(:checked){color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#err{margin:0;font-weight:500}
+[hidden]{display:none!important}
+#abs{font-size:14px;line-height:20px}
+@media(max-width:820px){.uebersicht{display:block}.verz{position:static;display:flex;flex-wrap:wrap;gap:2px 20px;margin-bottom:32px}.verz a{gap:6px}.verz [aria-current]::before{content:none}.verz [aria-current]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}}
+@media(max-width:700px){.page{padding:64px 20px 64px}header{gap:4px 16px}#neuladen{grid-column:1;grid-row:2;justify-self:start}#new{grid-column:2;grid-row:1}.dot{grid-column:3;grid-row:1}.gruppen{columns:1}.recipe{display:block}.recipe section:first-child{position:static}.recipe section+section{margin-top:40px}.row{grid-template-columns:104px minmax(0,1fr);gap:0 14px}form .row{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bar{position:fixed;inset:0 0 auto;height:44px;background:var(--bg);-webkit-app-region:drag;z-index:1}
+html{scroll-padding-top:60px}.page{user-select:text}header,.acts,.por{user-select:none}
+.leise{color:var(--soft);font-weight:400}.leise:hover{color:var(--ink)}
+.text{margin:0 0 26px;max-width:560px}.text li{margin-bottom:10px;user-select:text}
+dialog{border:1px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);padding:28px 30px;width:min(440px,calc(100vw - 40px))}
+dialog::backdrop{background:rgba(252,203,51,.75)}dialog h2{font-size:24px;letter-spacing:-.015em;margin-bottom:14px}dialog li,dialog p{margin:0 0 8px}dialog .acts{margin-top:26px}
+/* Nur Web-App: kein Fensterrahmen, Platz für Kerbe und Home-Balken, große Tippflächen */
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:auto;scroll-padding-top:20px}body{-webkit-tap-highlight-color:rgba(23,17,0,.12)}
+.bar{display:none}button,a,label{touch-action:manipulation}
+#ablegen{display:none}.ablegen #ablegen{display:block}.ablegen header,.ablegen main{display:none}
+#ablegen img{width:88px;height:88px;border-radius:20px;border:1px solid var(--line);display:block;margin-bottom:28px}
+#ablegen ol{margin:28px 0}#ablegen a{color:var(--soft);text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 0}
+.text a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){
+ .page{padding:calc(20px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+ header{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;margin-bottom:18px}.dot{display:none}#neuladen{font-size:15px}
+ #q{margin-bottom:18px}
+ .verz{gap:0 22px;margin-bottom:26px}.verz a{padding:10px 0}
+ .gr{padding-bottom:28px}.gr li a,.eine .gr li a{font-size:19px;line-height:26px;padding:10px 0;border-bottom:1px solid var(--line)}.gr li:last-child a{border-bottom:0}.gr h3{margin-bottom:2px}
+ .zurueck{padding:10px 0;margin:-10px 0 10px}.zut label{padding:11px 0;font-size:18px}
+ .por button,.por button:first-child{width:44px;height:44px;text-align:center;margin:0}.por button:first-child{margin-left:-14px}
+ .acts{margin-top:40px;align-items:center}.acts button,.acts a{min-height:44px}
+ form .row>label{display:block}fieldset .row>div{gap:0 24px}fieldset .row>div label{padding:10px 0}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jonny’s Best"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no,date=no,address=no"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"></head><body>
+<div class="bar"></div>
+<div class="page">
+<section id="ablegen"><img src="icon-180.png" alt=""><h2>Auf den Home-Bildschirm legen</h2><ol class="zub"><li>Tippe in Safari auf „Teilen“. Falls du es nicht siehst, zuerst auf „•••“.</li><li>Wähle „Zum Home-Bildschirm“.</li><li>„Als Web-App öffnen“ eingeschaltet lassen, dann „Hinzufügen“.</li><li>Öffne Jonny’s Best über das neue Symbol.</li></ol></section><header><div><h1><a href="#alle">Jonny’s Best</a></h1></div><button id="neuladen" class="leise" aria-live="polite">Aktualisieren</button><a class="act haupt" id="new" href="#neu">Neues Rezept</a><a class="dot" href="#alle" aria-label="Zur Übersicht"></a></header>
+<main><input id="q" type="search" placeholder="Rezept oder Zutat suchen" aria-label="Rezept oder Zutat suchen" autocomplete="off"><div id="view"></div></main><dialog id="up" aria-labelledby="up-t"><h2 id="up-t"></h2><ul id="up-l"></ul><p id="up-e" role="status"></p><div class="acts"><button id="up-ja" class="haupt">Jetzt installieren</button><button id="up-nein" class="leise"></button></div></dialog>
+</div>
+<script>
+{const STORE=(module,require,Buffer)=>{// Alle Rezepte liegen in einer JSON-Datei. Vor jedem Schreiben bleibt der letzte Stand als .bak erhalten.
+const fs=require('fs'),path=require('path');
+const FELDER={titel:'string',kategorie:'string',zutaten:'string',zubereitung:'string',notiz:'string',portionen:'number',minuten:'number',erstellt:'number',geaendert:'number'};
+const sauber=r=>Object.fromEntries(Object.entries(FELDER).filter(([k,t])=>typeof r?.[k]===t).map(([k])=>[k,r[k]]));
+const gueltigeId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(id);
+module.exports=dir=>{
+ const file=path.join(dir,'rezepte.json'),bak=file+'.bak';
+ let alle=new Map,warnung='';
+ const parse=t=>{const l=JSON.parse(t).rezepte;if(!Array.isArray(l))throw Error('Keine Rezepte in der Datei');
+  return l.map(r=>({...sauber(r),id:gueltigeId(r?.id)?r.id:Date.now().toString(36)+Math.random().toString(36).slice(2,9)})).filter(r=>r.titel?.trim())};
+ const text=()=>JSON.stringify({version:1,rezepte:[...alle.values()]},null,2);
+ const lade=f=>alle=new Map(parse(fs.readFileSync(f,'utf8')).map(r=>[r.id,r]));
+ fs.mkdirSync(dir,{recursive:true});
+ try{lade(file)}catch(e){
+  const da=fs.existsSync(file);
+  if(da)fs.copyFileSync(file,path.join(dir,`rezepte-beschaedigt-${Date.now()}.json`));
+  let ersatz=false;try{lade(bak);ersatz=true}catch{}
+  if(da||ersatz)warnung=ersatz?'Die Rezeptdatei war nicht lesbar. Der letzte gesicherte Stand wurde geladen.':'Die Rezeptdatei war nicht lesbar. Eine Kopie liegt im Ordner der App-Daten.';
+ }
+ const schreibe=neu=>{const alt=alle;alle=neu;
+  try{const tmp=file+'.tmp',fd=fs.openSync(tmp,'w');try{fs.writeFileSync(fd,text());fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
+   try{parse(fs.readFileSync(file,'utf8'));fs.copyFileSync(file,bak)}catch{}
+   fs.renameSync(tmp,file)}catch(e){alle=alt;throw e}};
+ return{warnung,list:()=>[...alle.values()],text,get:id=>alle.get(id),
+  pruefe(r){const s=sauber(r);if(!s.titel?.trim())throw Object.assign(Error('Name fehlt'),{ungueltig:true});return{...s,id:r.id}},
+  save(id,r){if(!gueltigeId(id))throw Error('Ungültige ID');const s=sauber(r);if(!s.titel?.trim())throw Error('Name fehlt');schreibe(new Map(alle).set(id,{...s,id}))},
+  remove(ids){const n=new Map(alle);for(const i of ids)n.delete(i);schreibe(n)},
+  // Gleiches Rezept wird nur durch eine neuere Fassung ersetzt
+  importiere(t){const n=new Map(alle);let z=0;for(const r of parse(t)){const a=n.get(r.id);if(!a||(r.geaendert||0)>(a.geaendert||0)){n.set(r.id,r);z++}}if(z)schreibe(n);return z}};
+};
+
+};
+const SYNC=(module,require,Buffer)=>{// Abgleich mit einem privaten GitHub-Repository: eine Datei pro Rezept unter rezepte/<id>.json.
+// Für jedes Rezept merkt sich die App den Stand des letzten Abgleichs (basis) und erkennt daran, welche Seite sich geändert hat.
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const ORDNER='rezepte/';
+const FEHLER={401:'Der Schlüssel ist ungültig oder abgelaufen.',403:'Der Schlüssel darf das nicht. Er braucht „Contents: Read and write“.',404:'Das Repository ist mit diesem Schlüssel nicht erreichbar.'};
+class ApiFehler extends Error{constructor(s,t){super(FEHLER[s]||`GitHub antwortet mit Fehler ${s}.`);this.status=s;this.detail=t}}
+const hash=r=>{const{id,...x}=r;return crypto.createHash('sha1').update(JSON.stringify(Object.entries(x).sort(([a],[b])=>a<b?-1:1))).digest('hex')};
+module.exports=({dir,store,repo,api='https://api.github.com',fetch,krypto,melde,geaendert})=>{
+ const file=path.join(dir,'abgleich.json');
+ let z={schluessel:null,basis:{}};try{z={...z,...JSON.parse(fs.readFileSync(file,'utf8'))}}catch{}
+ const sichere=()=>{const t=file+'.tmp';fs.writeFileSync(t,JSON.stringify(z),{mode:0o600});fs.renameSync(t,file)};
+ let token=null,status={an:false,text:''},laeuft=null,nochmal=false,etag='',baum=null,uhr;
+ if(z.schluessel)try{token=krypto.decryptString(Buffer.from(z.schluessel,'base64'))}catch{}
+ const setze=s=>{status={an:!!token,kategorien:z.kategorien?.liste,...s};melde(status)};
+ async function ruf(pfad,o={},t=token){
+  const r=await fetch(`${api}/repos/${repo}${pfad}`,{...o,cache:'no-store',signal:AbortSignal.timeout(20000),headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+t,...o.headers}});
+  if(r.status===304)return{status:304};
+  if(!r.ok)throw new ApiFehler(r.status,await r.text().catch(()=>''));
+  return{status:r.status,etag:r.headers.get('etag')||'',daten:await r.json()};
+ }
+ async function hole(){
+  const r=await ruf('/git/trees/HEAD?recursive=1',{headers:etag?{'If-None-Match':etag}:{}}).catch(e=>{if(e.status===409)return{leer:true};throw e});
+  if(r.leer)return baum=[];
+  if(r.status!==304){if(r.daten.truncated)throw Error('Das Repository ist zu groß für den Abgleich.');baum=r.daten.tree.filter(x=>x.type==='blob');etag=r.etag}
+  return baum;
+ }
+ const lade=async sha=>Buffer.from((await ruf('/git/blobs/'+sha)).daten.content,'base64').toString('utf8');
+ const adresse=id=>'/contents/'+ORDNER+encodeURIComponent(id)+'.json';
+ const lies=async(id,sha)=>{try{return store.pruefe({...JSON.parse(await lade(sha)),id})}catch(e){if(e instanceof SyntaxError||e.ungueltig)return null;throw e}};
+ async function schicke(id,r,sha){
+  const{id:_,...x}=r;
+  const a=await ruf(adresse(id),{method:'PUT',body:JSON.stringify({message:(sha?'Rezept geändert: ':'Neues Rezept: ')+r.titel,content:Buffer.from(JSON.stringify(x,null,2)+'\n').toString('base64'),...(sha?{sha}:{})})});
+  etag='';z.basis[id]={r:a.daten.content.sha,l:hash(r)};sichere();
+ }
+ // Kategorien und ihre Reihenfolge: [{"id":"suppen","name":"Suppen"}, …]. Eine unbrauchbare Datei ändert nichts.
+ async function holeKategorien(x){
+  if(!x||x.sha===z.kategorien?.sha)return;
+  let l;try{l=JSON.parse(await lade(x.sha)).map(k=>[k.id,String(k.name).trim()])}catch(e){if(e instanceof SyntaxError||e instanceof TypeError)return;throw e}
+  if(!l.length||new Set(l.map(k=>k[0])).size!==l.length||l.some(([i,n])=>!/^[a-z0-9-]{1,30}$/.test(i)||/^(alle|neu|abgleich|titel|z|s|m|p|n)$|^(rezept|bearbeiten)-/.test(i)||!n||n.length>30))return;
+  z.kategorien={sha:x.sha,liste:l};sichere();
+ }
+ async function einmal(){
+  const alle=await hole(),fern=new Map;
+  for(const x of alle){const m=x.path.match(/^rezepte\/([A-Za-z0-9_-]{1,80})\.json$/);if(m)fern.set(m[1],x.sha)}
+  if(!fern.size&&Object.keys(z.basis).length>=3)throw Error('Im Repository fehlen alle Rezepte. Zur Sicherheit wurde hier nichts gelöscht.');
+  await holeKategorien(alle.find(x=>x.path==='kategorien.json'));
+  let kaputt=0,neu=false;
+  const uebernehme=(id,r,sha,vorher)=>{ // nur, wenn hier inzwischen niemand etwas geändert hat
+   const j=store.get(id);if((j?hash(j):null)!==vorher){nochmal=true;return}
+   if(r)store.save(id,r);else store.remove([id]);
+   if(r)z.basis[id]={r:sha,l:hash(store.get(id))};else delete z.basis[id];sichere();neu=true};
+  for(const id of new Set([...fern.keys(),...store.list().map(r=>r.id),...Object.keys(z.basis)])){
+   const b=z.basis[id],hier=store.get(id),L=hier?hash(hier):null,R=fern.get(id)||null,dort=R!==(b?.r||null),selbst=L!==(b?.l||null);
+   if(!dort&&!selbst)continue;
+   if(!dort){ // nur hier geändert
+    if(hier)await schicke(id,hier,R);
+    else{if(R){await ruf(adresse(id),{method:'DELETE',body:JSON.stringify({message:'Rezept gelöscht',sha:R})});etag=''}delete z.basis[id];sichere()}
+    continue}
+   if(!R){if(!selbst||!hier)uebernehme(id,null,null,L);else await schicke(id,hier,null);continue}
+   const r=await lies(id,R);if(!r){kaputt++;continue}
+   if(!selbst||!hier||hash(r)===L){uebernehme(id,r,R,L);continue}
+   // Auf beiden Seiten geändert: die neuere Fassung gewinnt, die andere bleibt als Kopie
+   const hierNeuer=(hier.geaendert||0)>=(r.geaendert||0),verlierer=hierNeuer?r:hier;
+   store.save(id+'-'+hash(verlierer).slice(0,6),{...verlierer,titel:verlierer.titel+' (andere Fassung)'});neu=true;nochmal=true;
+   if(hierNeuer)await schicke(id,hier,R);else uebernehme(id,r,R,L);
+  }
+  if(neu)geaendert();
+  return kaputt;
+ }
+ function los(){
+  if(!token)return Promise.resolve();
+  if(laeuft){nochmal=true;return laeuft}
+  return laeuft=(async()=>{let versuche=0;
+   try{let k;do{nochmal=false;
+      try{k=await einmal()}catch(e){if((e.status===409||e.status===422)&&versuche<3){etag='';nochmal=true;k=0}else throw e}
+     }while(nochmal&&++versuche<5);
+    setze({ok:true,zeit:Date.now(),text:k?`${k===1?'Eine Rezeptdatei ist':k+' Rezeptdateien sind'} nicht lesbar.`:''});
+   }catch(e){setze({ok:false,offline:!e.status&&/fetch|net::|network|timeout|aborted/i.test(e.name+e.message),text:e.message})}
+   finally{laeuft=null}})();
+ }
+ setze(z.schluessel&&!token?{ok:false,text:'Der gespeicherte Schlüssel ist nicht lesbar. Bitte füge ihn neu ein.'}:{});
+ return{status:()=>status,los,ruf,
+  bald(){clearTimeout(uhr);uhr=setTimeout(los,800)},
+  async verbinde(t){t=String(t||'').trim();if(!/^[A-Za-z0-9_]{20,300}$/.test(t))throw Error('Das sieht nicht wie ein GitHub-Schlüssel aus.');
+   let r;try{r=await ruf('',{},t)}catch(e){throw e.status?e:Error('GitHub ist gerade nicht erreichbar.')}
+   if(!r.daten.private)throw Error('Das Repository ist öffentlich. Stell es auf GitHub zuerst auf „Private“.');
+   if(!krypto.isEncryptionAvailable())throw Error('Der Schlüssel kann auf diesem Mac nicht sicher gespeichert werden.');
+   token=t;z.schluessel=krypto.encryptString(t).toString('base64');sichere();etag='';setze({});await los();return status},
+  trenne(){token=null;z.schluessel=null;sichere();etag='';setze({})}};
+};
+module.exports.hash=hash;
+
+};
+// Ersetzt im Browser, was in der Mac-App Electron und Node liefern. store.js und sync.js laufen unverändert.
+{
+const P='jonnys-best:';
+const fehlt=f=>Object.assign(Error('Datei fehlt: '+f),{code:'ENOENT'});
+// Dateien liegen im localStorage; er ist wie fs synchron
+const fs={
+ readFileSync(f){const t=localStorage.getItem(P+f);if(t===null)throw fehlt(f);return t},
+ writeFileSync(f,t){localStorage.setItem(P+(offen.get(f)||f),t)},
+ renameSync(a,b){const t=fs.readFileSync(a);localStorage.removeItem(P+a);localStorage.setItem(P+b,t)},
+ copyFileSync(a,b){localStorage.setItem(P+b,fs.readFileSync(a))},
+ existsSync:f=>localStorage.getItem(P+f)!==null,
+ mkdirSync(){},fsyncSync(){},closeSync(d){offen.delete(d)},
+ openSync(f){const d=++nr;offen.set(d,f);return d}};
+const offen=new Map;let nr=0;
+const path={join:(...a)=>a.filter(Boolean).join('/')};
+const rohtext=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return s};
+class Bytes extends Uint8Array{toString(k){return k==='base64'?btoa(rohtext(this)):new TextDecoder().decode(this)}}
+const Buffer={from:(t,k)=>k==='base64'?Bytes.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)):Bytes.from(new TextEncoder().encode(t))};
+// SHA-1 nur zum Erkennen von Änderungen; crypto.subtle wäre asynchron
+function sha1(t){
+ const d=new TextEncoder().encode(t),n=((d.length+8>>6)+1)*16,w=new Uint32Array(n),W=new Uint32Array(80);
+ d.forEach((b,i)=>w[i>>2]|=b<<24-i%4*8);w[d.length>>2]|=0x80<<24-d.length%4*8;w[n-1]=d.length*8;
+ let h=[0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0];const r=(x,s)=>x<<s|x>>>32-s;
+ for(let i=0;i<n;i+=16){let[a,b,c,e,f]=h;
+  for(let j=0;j<80;j++){W[j]=j<16?w[i+j]:r(W[j-3]^W[j-8]^W[j-14]^W[j-16],1);
+   const[g,k]=j<20?[b&c|~b&e,0x5a827999]:j<40?[b^c^e,0x6ed9eba1]:j<60?[b&c|b&e|c&e,0x8f1bbcdc]:[b^c^e,0xca62c1d6];
+   const x=r(a,5)+g+f+k+W[j]|0;f=e;e=c;c=r(b,30);b=a;a=x}
+  h=[h[0]+a|0,h[1]+b|0,h[2]+c|0,h[3]+e|0,h[4]+f|0]}
+ return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const crypto={createHash:()=>{let t='';return{update(x){t+=x;return this},digest:()=>sha1(t)}}};
+const modul=f=>{const module={exports:{}};f(module,n=>({fs,path,crypto})[n],Buffer);return module.exports};
+
+const REPO='TopScoutHabibi/jonnys-best';
+let meldeListe=()=>{},meldeStatus=()=>{};
+const store=modul(STORE)('');
+const tell=()=>meldeListe(store.list());
+const ab=modul(SYNC)({dir:'',store,repo:REPO,melde:s=>meldeStatus(s),geaendert:tell,
+ // Safari meldet fehlendes Netz als „Load failed“. Die Versionsangabe ist freiwillig und nicht sicher per CORS erlaubt.
+ fetch:async(u,o)=>{const{'X-GitHub-Api-Version':_,...headers}=o.headers;try{return await fetch(u,{...o,headers})}catch(e){throw Error('network: '+e.message)}},
+ // Der Schlüssel liegt nur im Speicher dieser Web-App
+ krypto:{isEncryptionAvailable:()=>true,encryptString:t=>Buffer.from(t),decryptString:b=>b.toString()}});
+window.kochbuch={
+ list:async()=>store.list(),
+ save:async(id,r)=>{store.save(id,r);tell();ab.bald()},
+ remove:async ids=>{store.remove([].concat(ids));tell();ab.bald()},
+ onChange(f){meldeListe=f},onMenu(){},bereit(){},
+ abgleich:{status:async()=>ab.status(),los:()=>ab.los(),trenne:async()=>ab.trenne(),onStatus(f){meldeStatus=f},
+  verbinde:async t=>{try{return{status:await ab.verbinde(t)}}catch(e){return{fehler:e.message}}}},
+ update:{info:async()=>({}),installiere:async()=>({}),onUpdate(){}},
+ async aktualisiere(){
+  const alt=new Map(store.list().map(r=>[r.id,JSON.stringify(r)])),kat=JSON.stringify(ab.status().kategorien);
+  await ab.los();const s=ab.status(),l=store.list();
+  if(!s.ok)return{text:s.offline?'Offline':'Abgleich gestört'};
+  const neu=l.filter(r=>!alt.has(r.id)).length,anders=kat!==JSON.stringify(s.kategorien)||l.some(r=>alt.has(r.id)&&alt.get(r.id)!==JSON.stringify(r))||[...alt.keys()].some(id=>!store.get(id));
+  return{text:neu?(neu===1?'1 neues Rezept':neu+' neue Rezepte'):anders?'Aktualisiert':'Alles aktuell'};
+ }};
+// Erster Start: ohne Schlüssel und Rezepte gleich zum Einrichten
+if(!ab.status().an&&!store.list().length)location.hash='abgleich';
+// iPhone-Browser und Home-Bildschirm haben getrennte Speicher. Der Schlüssel gehört erst in die abgelegte App.
+if(/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('ablegen');
+setTimeout(()=>ab.los());
+addEventListener('online',()=>ab.los());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ab.los()});
+setInterval(()=>{if(!document.hidden)ab.los()},15*60000);
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+}
+</script>
+<script>
+{
+// Mitgelieferte Liste; nach dem ersten Abgleich gilt kategorien.json aus dem Repository
+let KAT=[['zwischendurch','Zwischendurch'],['aufstriche','Aufstriche'],['suppen','Suppen'],['salate','Salate'],['hauptspeise','Hauptspeise'],['nachspeisen','Nachspeisen'],['getraenke','Getränke']];
+const setzeKat=l=>{if(!l?.length||JSON.stringify(l)===JSON.stringify(KAT))return;KAT=l;if(rows)render(true)};
+const $=i=>document.getElementById(i),view=$('view'),q=$('q');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lines=s=>String(s??'').split('\n').map(x=>x.trim()).filter(Boolean);
+const name=k=>esc((KAT.find(x=>x[0]===k)||['','Ohne Kategorie'])[1]);
+const api=window.kochbuch;
+let rows=null,fail='',ticks=new Set,portion=null,shown='',lastList='alle',busy=false;
+
+// Entwurf überlebt ein Neuladen der Seite, bis gespeichert oder abgebrochen wird
+const draft={get(id){try{const d=JSON.parse(localStorage.getItem('kochbuch-entwurf'));return d&&d.id===id?d.v:null}catch{return null}},
+ set(id,v){try{localStorage.setItem('kochbuch-entwurf',JSON.stringify({id,v}))}catch{}},
+ clear(){try{localStorage.removeItem('kochbuch-entwurf')}catch{}}};
+
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+const num=s=>{const m=s.match(/^(\d+)?\s*([½¼¾⅓⅔])$/);if(m)return +(m[1]||0)+FR[m[2]];if(s.includes('/')){const[a,b]=s.split('/');return a/b}return parseFloat(s.replace(',','.'))};
+const fmt=n=>(n>=20?Math.round(n):Math.round(n*100)/100).toLocaleString('de-DE',{useGrouping:false});
+const scale=(z,f)=>{if(f===1)return z;const N='\\d+\\s*\\/\\s*\\d+|\\d*\\s*[½¼¾⅓⅔]|\\d+(?:[.,]\\d+)?';
+ return z.replace(new RegExp('^('+N+')(\\s*[-–]\\s*)?('+N+')?'),(all,a,d,b)=>d&&!b||!d&&b?all:fmt(num(a)*f)+(d?d+fmt(num(b)*f):''))};
+// Menge samt Einheit am Zeilenanfang fett, damit sie beim Kochen sofort zu finden ist
+const MENGE=/^((?:\d+\s*\/\s*\d+|\d*\s*[½¼¾⅓⅔]|\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?(?:\s*(?:kg|g|mg|ml|cl|dl|l|EL|TL|Tassen?|Packung(?:en)?|Pck\.?|Päckchen|Würfel|Dosen?|Prisen?|Bund|Beutel|Schuss|Handvoll|Block|Blöcke|Becher|Gläser|Glas|Scheiben?|Stück)(?=\s|$))?)(.*)$/;
+const zutat=z=>{const m=z.match(MENGE);return m?`<b>${esc(m[1].trim())}</b>${esc(m[2])}`:esc(z)};
+const meta=r=>r.beispiel?'Beispiel':'';
+
+const ohneKat=x=>!KAT.some(k=>k[0]===x.kategorie);
+function list(cur){
+ const s=q.value.trim().toLowerCase();if(s)cur='alle'; // gesucht wird immer in allen Kategorien
+ const treffer=rows.filter(x=>!s||[x.titel,x.zutaten,x.notiz].join('\n').toLowerCase().includes(s)).sort((a,b)=>String(a.titel).localeCompare(String(b.titel),'de'));
+ const of=k=>treffer.filter(x=>k?x.kategorie===k:ohneKat(x));
+ const eintrag=(h,t,n)=>`<a href="#${h}"${h===cur?' aria-current="page"':''}><span>${t}</span><span>${n}</span></a>`;
+ const li=x=>`<li><a href="#rezept-${esc(x.id)}"><span>${esc(x.titel)}</span><span class="m">${esc(meta(x))}</span></a></li>`;
+ const gruppen=(cur==='alle'?[...KAT.map(k=>k[0]),'']:[cur]).map(k=>{const p=of(k);
+  if(!p.length&&cur==='alle')return '';
+  return `<section class="gr"><h3>${name(k)}</h3>${p.length?`<ul>${p.map(li).join('')}</ul>`:'<p class="hint">noch leer</p>'}</section>`}).join('');
+ view.innerHTML=`<div class="uebersicht"><nav class="verz" aria-label="Kategorien">${eintrag('alle','Alle Rezepte',treffer.length)}${KAT.map(k=>eintrag(k[0],esc(k[1]),of(k[0]).length)).join('')}</nav>
+ <div><div class="gruppen${cur==='alle'?'':' eine'}">${gruppen||`<p class="hint">${s?`Nichts gefunden für „${esc(q.value.trim())}“.`:'Noch keine Rezepte.'}</p>`}</div></div></div>
+ <div class="acts" style="margin-top:32px"><a class="act leise" id="abs" href="#abgleich"></a></div>`;
+ view.querySelector('.verz').onclick=e=>{if(s&&e.target.closest('a')){q.value='';if(e.target.closest('a').hash===(location.hash||'#alle'))list(lastList)}};
+ zeigeStatus();
+}
+// Zweiter Klick bestätigt; nach 4 Sekunden springt der Knopf zurück
+function sure(b,text,fn){
+ if(!b.dataset.ok){const t=b.textContent;b.dataset.ok=1;b.textContent=text;setTimeout(()=>{if(!b.disabled){delete b.dataset.ok;b.textContent=t}},4000);return}
+ b.disabled=true;b.textContent='Löscht …';
+ fn().catch(()=>{b.disabled=false;delete b.dataset.ok;b.textContent='Löschen fehlgeschlagen, erneut versuchen'});
+}
+function recipe(r){
+ const base=+r.portionen||0,p=portion||base,f=base?p/base:1;
+ const mt=meta(r);
+ view.innerHTML=`<a class="zurueck" href="#${lastList}">‹ ${lastList==='alle'?'Alle Rezepte':name(lastList)}</a><h2>${esc(r.titel)}</h2><p class="hint">${name(r.kategorie)}${mt?' · '+esc(mt):''}</p>
+ <div class="recipe"><section><h3>Zutaten</h3>${base?`<div class="por"><button id="pm" aria-label="Weniger Portionen"${p<=1?' disabled':''}>−</button><span class="m" aria-live="polite">${p} ${p===1?'Portion':'Portionen'}</span><button id="pp" aria-label="Mehr Portionen">+</button></div>`:''}
+ <ul class="zut">${lines(r.zutaten).map((z,i)=>z.endsWith(':')?`<li class="teil">${esc(z.slice(0,-1))}</li>`:`<li><label><input type="checkbox" data-i="${i}"${ticks.has(i)?' checked':''}><span>${zutat(scale(z,f))}</span></label></li>`).join('')}</ul></section>
+ <section><h3>Zubereitung</h3><ol class="zub">${lines(r.zubereitung).map(z=>z.endsWith(':')?`<li class="teil">${esc(z.slice(0,-1))}</li>`:`<li>${esc(z)}</li>`).join('')}</ol>${r.notiz?`<p class="note">${esc(r.notiz)}</p>`:''}</section></div>
+ <div class="acts"><a class="act" href="#bearbeiten-${esc(r.id)}">Bearbeiten</a><button id="del" class="leise">Löschen</button></div>`;
+ // Zutaten bleiben beim Lesen der Schritte stehen; längere Listen erst ab ihrem Ende
+ const zl=view.querySelector('.recipe section');zl.style.top=Math.min(60,innerHeight-zl.offsetHeight-24)+'px';
+ view.querySelectorAll('.zut input').forEach(c=>c.onchange=()=>c.checked?ticks.add(+c.dataset.i):ticks.delete(+c.dataset.i));
+ const step=(id,d)=>{const b=$(id);if(b)b.onclick=()=>{portion=Math.max(1,p+d);recipe(r);$(id).focus()}};step('pm',-1);step('pp',1);
+ $('del').onclick=e=>sure(e.target,'Wirklich löschen?',async()=>{await api.remove(r.id);location.hash=lastList});
+}
+function form(r){
+ const id=r?r.id:'neu',v=draft.get(id)||r||{kategorie:KAT.some(k=>k[0]===lastList)?lastList:'',portionen:2};
+ view.innerHTML=`<h2 style="margin-bottom:36px">${r?'Rezept bearbeiten':'Neues Rezept'}</h2><form id="f" novalidate>
+ <div class="row"><label for="f-titel">Name</label><input id="f-titel" name="titel" maxlength="140" autocomplete="off" value="${esc(v.titel)}"></div>
+ <fieldset aria-label="Kategorie"><div class="row"><span class="hint">Kategorie</span><div>${KAT.map(([k,t])=>`<label><input type="radio" id="f-${k}" name="kategorie" value="${k}"${v.kategorie===k?' checked':''}>${esc(t)}</label>`).join('')}</div></div></fieldset>
+ <div class="row"><label for="f-p">Portionen</label><input id="f-p" name="portionen" type="number" min="1" max="99" inputmode="numeric" value="${esc(v.portionen)}"></div>
+ <div class="row"><label for="f-z">Zutaten</label><textarea id="f-z" name="zutaten" placeholder="Eine Zutat pro Zeile, z. B. 200 g Mehl">${esc(v.zutaten)}</textarea></div>
+ <div class="row"><label for="f-s">Zubereitung</label><textarea id="f-s" name="zubereitung" placeholder="Ein Schritt pro Zeile. Zwischenüberschriften mit : beenden, z. B. Teig:">${esc(v.zubereitung)}</textarea></div>
+ <div class="row"><label for="f-n">Notiz</label><textarea id="f-n" name="notiz" style="min-height:40px">${esc(v.notiz)}</textarea></div>
+ <p id="err" role="alert"></p><div class="acts" style="margin-top:20px"><button id="save" class="haupt">Speichern</button><button type="button" id="cancel" class="leise">Abbrechen</button></div></form>`;
+ const F=$('f'),read=()=>{const o=Object.fromEntries(new FormData(F));o.kategorie??='';return o};
+ F.oninput=()=>draft.set(id,read());
+ $('cancel').onclick=()=>{draft.clear();location.hash=r?'rezept-'+r.id:lastList};
+ F.onsubmit=async e=>{e.preventDefault();if(busy)return;
+  const o=read(),err=t=>$('err').textContent=t;o.titel=o.titel.trim();
+  if(!o.titel){err('Bitte gib dem Rezept einen Namen.');$('f-titel').focus();return}
+  if(!o.kategorie){err('Bitte wähle eine Kategorie.');$('f-'+KAT[0][0]).focus();return}
+  o.portionen=Math.max(0,Math.round(+o.portionen))||null;
+  o.erstellt=r?.erstellt||Date.now();o.geaendert=Date.now();
+  const key=r?r.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  busy=true;$('save').disabled=true;$('save').textContent='Speichert …';err('');
+  try{await api.save(key,o);draft.clear();
+   rows=[...(rows||[]).filter(x=>x.id!==key),{...o,id:key}];location.hash='rezept-'+key}
+  catch{err('Das Speichern hat nicht geklappt. Dein Entwurf bleibt hier erhalten, versuch es gleich noch einmal.');$('save').disabled=false;$('save').textContent='Speichern'}
+  busy=false};
+ if(!r&&!v.titel)$('f-titel').focus();
+}
+// Abgleich über GitHub
+let ab={an:false};
+const zeitpunkt=t=>{const d=new Date(t),z={hour:'2-digit',minute:'2-digit'};return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+' um '+d.toLocaleTimeString('de-DE',z)};
+const abText=()=>!ab.an?(ab.text||'Abgleich einrichten'):ab.offline?'Offline, wird später abgeglichen':ab.ok===false?'Abgleich gestört: '+ab.text:ab.zeit?(ab.text||'Abgeglichen am '+zeitpunkt(ab.zeit)):'Gleicht ab …';
+function zeigeStatus(){for(const i of['abs','ab-jetzt']){const e=$(i);if(e)e.textContent=abText()}}
+function abgleich(){
+ view.innerHTML='<h2>Abgleich</h2>'+(ab.an?`<p class="hint" id="ab-jetzt" style="margin-bottom:26px"></p><p class="text">Deine Rezepte werden über dein privates GitHub-Repository auf iPhone und Macs gleich gehalten.</p>
+ <div class="acts" style="margin-top:0"><a class="act" href="#alle">Zurück</a><button id="ab-los">Jetzt abgleichen</button><button id="ab-aus">Trennen</button></div>`
+ :`<p class="text" style="margin-top:20px">Füge den GitHub-Schlüssel ein, der nur für das Repository jonnys-best gilt. Er bleibt nur auf diesem Gerät.</p><p class="text">Noch keiner da? <a href="https://github.com/settings/personal-access-tokens/new?name=Jonnys-Best-iPhone&expires_in=366&contents=write" target="_blank" rel="noopener">Schlüssel auf GitHub erstellen</a>, dort „Only select repositories“ und „jonnys-best“ wählen.</p>
+ <form id="ab-f"><div class="row"><label for="ab-t">Schlüssel</label><input id="ab-t" type="password" autocomplete="off" spellcheck="false"></div><p id="err" role="alert"></p><div class="acts" style="margin-top:20px"><button id="ab-ok" class="haupt">Verbinden</button><a class="act" href="#alle">Abbrechen</a></div></form>`);
+ zeigeStatus();
+ if(ab.an){$('ab-los').onclick=()=>api.abgleich.los();$('ab-aus').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Wirklich trennen?';return}api.abgleich.trenne().then(()=>{ab={an:false};abgleich()})};return}
+ $('ab-t').focus();
+ $('ab-f').onsubmit=async e=>{e.preventDefault();const b=$('ab-ok');b.disabled=true;b.textContent='Verbindet …';$('err').textContent='';
+  const r=await api.abgleich.verbinde($('ab-t').value);
+  if(r.fehler){$('err').textContent=r.fehler;b.disabled=false;b.textContent='Verbinden';return}
+  ab=r.status;location.hash='alle'};
+}
+function render(fromData){
+ let h=location.hash.slice(1)||'alle',m;
+ const isForm=h==='neu'||h.startsWith('bearbeiten-');
+ if(fromData&&isForm&&shown===h&&$('f'))return;
+ if(shown!==h){ticks=new Set;portion=null;scrollTo(0,0)}
+ const isList=h==='alle'||KAT.some(k=>k[0]===h);
+ q.hidden=!isList;$('new').hidden=h==='neu';shown=h;
+ if(isList)lastList=h;
+ if(h==='abgleich'){if(!fromData)abgleich();return}
+ if(h==='neu'){form(null);return}
+ if(!rows){view.innerHTML=`<p class="hint">${fail||'Lädt …'}</p>`;return}
+ if(isList){list(h);return}
+ m=h.match(/^(rezept|bearbeiten)-(.+)$/);const r=m&&rows.find(x=>x.id===m[2]);
+ if(!r){view.innerHTML='<p class="hint">Dieses Rezept gibt es nicht mehr.</p><a class="act" href="#alle">Alle Rezepte</a>';return}
+ m[1]==='rezept'?recipe(r):form(r);
+}
+q.oninput=()=>rows&&list(lastList);
+addEventListener('hashchange',()=>render());
+render();
+const zeige=r=>{rows=r;render(true)};
+api.onChange(zeige);
+api.onMenu(c=>{if(c==='neu'||c==='abgleich')location.hash=c;else{if(q.hidden)location.hash='alle';setTimeout(()=>q.focus(),50)}});
+api.abgleich.onStatus(s=>{const an=ab.an;ab=s;setzeKat(s.kategorien);zeigeStatus();if(an!==s.an&&shown==='abgleich'&&!$('ab-f'))abgleich()});
+api.abgleich.status().then(s=>{ab=s;setzeKat(s.kategorien);zeigeStatus();if(shown==='abgleich')abgleich()});
+// Update-Hinweis; während ein Rezept bearbeitet wird, wartet er
+let upWartet=null,upSpaeter='';
+function zeigeUpdate(u){
+ if($('f')&&!u.hand){upWartet=u;return}upWartet=null;
+ if(u.update&&!u.hand&&upSpaeter===u.update.v)return;
+ $('up-t').textContent=u.update?`Version ${u.update.v} ist da`:'Updates';
+ $('up-l').innerHTML=(u.update?.neu||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+ $('up-e').textContent=u.update?'':u.text;$('up-ja').hidden=!u.update;$('up-ja').disabled=false;$('up-ja').textContent='Jetzt installieren';
+ $('up-nein').textContent=u.update?'Später':'Schließen';$('up-nein').onclick=()=>{upSpaeter=u.update?.v||'';$('up').close()};
+ $('up-ja').onclick=async()=>{$('up-ja').disabled=true;$('up-ja').textContent='Lädt …';const r=await api.update.installiere();
+  if(r.fehler){$('up-e').textContent=r.fehler;$('up-ja').disabled=false;$('up-ja').textContent='Erneut versuchen'}};
+ if(!$('up').open)$('up').showModal();
+}
+// Aktualisieren: neue Rezepte holen und nach einer neuen App-Version suchen
+let zurueck;
+$('neuladen').onclick=async()=>{
+ const b=$('neuladen');if(!ab.an){location.hash='abgleich';return}
+ clearTimeout(zurueck);b.disabled=true;b.textContent='Sucht …';document.body.classList.add('sucht');
+ let r;try{r=await api.aktualisiere()}catch{r={text:'Fehlgeschlagen'}}
+ document.body.classList.remove('sucht');b.disabled=false;b.textContent=r.text;
+ zurueck=setTimeout(()=>b.textContent='Aktualisieren',4000);
+ if(r.update||r.vonHand)zeigeUpdate({...r,text:r.hinweis,hand:true});
+};
+api.update.onUpdate(zeigeUpdate);
+addEventListener('hashchange',()=>{if(upWartet&&!$('f'))zeigeUpdate(upWartet)});
+api.update.info().then(i=>{if(i.meldung)zeigeUpdate({text:i.meldung})});
+api.bereit();
+api.list().then(zeige,()=>{fail='Die Rezepte konnten nicht geladen werden.';render(true)});
+}
+</script></body></html>
